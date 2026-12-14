@@ -1,5 +1,7 @@
 import { AdminHeader } from "@/components/admin/AdminHeader";
 
+export const dynamic = "force-dynamic";
+
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex min-h-screen flex-col bg-[#FBF7F4] text-foreground overflow-x-hidden">

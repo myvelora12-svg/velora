@@ -68,6 +68,7 @@ export function GameCatalogGrid() {
             <Link
               key={game.id}
               href={`/topup/${game.id}`}
+              prefetch={false}
               className={`group relative overflow-hidden rounded-2xl sm:rounded-3xl ${game.containerBg} aspect-[3/4.1] shadow-md border border-[#EAD6E0] transition-all duration-300 hover:-translate-y-1.5 hover:border-[#FA3890] cursor-pointer`}
             >
               {/* Corner brackets accent */}

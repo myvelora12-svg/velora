@@ -6,7 +6,7 @@ export function HeroSection({ bannerUrl = "" }: { bannerUrl?: string }) {
     <section className="relative w-full max-w-full overflow-hidden border-b border-[#EAD6E0] bg-[#FBF7F4]">
       <div className="relative mx-auto max-w-6xl px-4 py-9 sm:py-16">
         {bannerUrl ? (
-          <Link href="#katalog" className="mb-6 sm:mb-8 block overflow-hidden rounded-2xl border border-[#EAD6E0] shadow-sm mv-corner-frame">
+          <Link href="#katalog" prefetch={false} className="mb-6 sm:mb-8 block overflow-hidden rounded-2xl border border-[#EAD6E0] shadow-sm mv-corner-frame">
             <img src={bannerUrl} alt="Banner promo My Velora" className="max-h-72 w-full object-cover" />
           </Link>
         ) : null}
@@ -30,6 +30,7 @@ export function HeroSection({ bannerUrl = "" }: { bannerUrl?: string }) {
           <div className="mt-6 sm:mt-8 flex flex-col items-stretch sm:items-center gap-3 sm:flex-row">
             <Link
               href="#katalog"
+              prefetch={false}
               className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#47023B] px-6 sm:px-8 py-3 sm:py-3.5 text-sm sm:text-base font-bold text-white hover:bg-[#5E074F] transition-colors cursor-pointer shadow-sm"
             >
               <span>Mulai Top Up</span>
@@ -39,6 +40,7 @@ export function HeroSection({ bannerUrl = "" }: { bannerUrl?: string }) {
             {/* Support Action */}
             <Link
               href="/cek-order"
+              prefetch={false}
               className="inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3 text-xs sm:text-sm font-semibold text-[#47023B] bg-white hover:bg-[#F5D5E3]/50 border border-[#EAD6E0] transition-colors"
             >
               <Search className="h-4 w-4 text-[#6E3B65] shrink-0" />

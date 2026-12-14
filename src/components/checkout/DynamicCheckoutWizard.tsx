@@ -81,6 +81,17 @@ export function DynamicCheckoutWizard({
   const [retryKey, setRetryKey] = useState(0);
 
   useEffect(() => {
+    if (initialPackageId) return;
+    const pkgFromUrl = new URLSearchParams(window.location.search).get("package")?.trim();
+    if (!pkgFromUrl) return;
+    const matched = availablePackages.find((p) => p.id === pkgFromUrl);
+    if (matched) {
+      setSelectedPackage(matched);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
     if (step !== 2) return;
 
     const userId = formData.gameUserId.trim();
