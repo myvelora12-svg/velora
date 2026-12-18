@@ -47,7 +47,6 @@ export function GameCatalogGrid() {
       aria-label="Katalog Game"
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        {/* Section Header */}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-8 sm:mb-10">
           <div>
             <div className="text-xs font-bold uppercase tracking-wider text-[#6E3B65]">

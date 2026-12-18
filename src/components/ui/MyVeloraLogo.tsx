@@ -10,7 +10,7 @@ interface MyVeloraLogoProps {
 }
 
 /**
- * My Velora Brand Logo — uses official mv logo asset from Myvelora Store
+ * My Velora Brand Logo - uses official mv logo asset from Myvelora Store
  * without redundant text beside it.
  */
 export function MyVeloraLogo({

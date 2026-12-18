@@ -121,7 +121,7 @@ export function TrustSection({ whatsapp, serviceHours }: { whatsapp: string; ser
                 rel="noreferrer"
                 className="font-bold text-[#47023B] underline underline-offset-4 hover:text-[#5E074F] transition-colors"
               >
-                Konsultasikan langsung dengan admin di WhatsApp →
+                Konsultasikan langsung dengan admin di WhatsApp
               </a>
             </p>
           </div>

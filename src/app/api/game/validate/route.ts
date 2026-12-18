@@ -156,14 +156,14 @@ async function validateMlbb(userId: string, zoneId: string): Promise<ValidationR
     return {
       status: "unavailable",
       message:
-        "Verifikasi otomatis belum tersedia. Pastikan ID & Server benar — Anda tetap bisa melanjutkan pesanan.",
+        "Verifikasi otomatis belum tersedia. Pastikan ID & Server benar, Anda tetap bisa melanjutkan pesanan.",
       source: "community",
     };
   } catch {
     return {
       status: "unavailable",
       message:
-        "Verifikasi otomatis belum tersedia. Pastikan ID & Server benar — Anda tetap bisa melanjutkan pesanan.",
+        "Verifikasi otomatis belum tersedia. Pastikan ID & Server benar, Anda tetap bisa melanjutkan pesanan.",
       source: "community",
     };
   }

@@ -12,12 +12,6 @@ export function HeroSection({ bannerUrl = "" }: { bannerUrl?: string }) {
         ) : null}
 
         <div className="max-w-3xl w-full">
-          {/* Eyebrow Pill */}
-          <div className="inline-flex max-w-full overflow-hidden items-center rounded-full border border-[#EAD6E0] bg-[#F5D5E3]/60 px-3 py-1 text-[11px] sm:text-xs font-bold text-[#47023B] mb-4">
-            <span className="truncate min-w-0 tracking-wider uppercase">Layanan Top Up Game Instan</span>
-          </div>
-
-          {/* Focal Headline */}
           <h1 className="max-w-2xl text-2xl min-[380px]:text-3xl font-extrabold leading-[1.14] tracking-tight sm:text-5xl font-heading text-[#47023B] break-words">
             Robux & Voucher Game Resmi, Kirim Langsung ke Akun Kamu.
           </h1>
@@ -26,7 +20,6 @@ export function HeroSection({ bannerUrl = "" }: { bannerUrl?: string }) {
             Pilihan nominal lengkap untuk Roblox, MLBB, Free Fire, dan lainnya. Cukup scan QRIS, pesanan terverifikasi otomatis dalam 1–3 menit.
           </p>
 
-          {/* Primary CTA */}
           <div className="mt-6 sm:mt-8 flex flex-col items-stretch sm:items-center gap-3 sm:flex-row">
             <Link
               href="#katalog"
@@ -37,7 +30,6 @@ export function HeroSection({ bannerUrl = "" }: { bannerUrl?: string }) {
               <ArrowRight className="h-4.5 w-4.5 sm:h-5 sm:w-5 shrink-0 text-[#FA3890]" />
             </Link>
 
-            {/* Support Action */}
             <Link
               href="/cek-order"
               prefetch={false}
