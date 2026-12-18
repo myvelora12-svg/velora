@@ -1,5 +1,9 @@
+"use client";
+
+import { useState } from "react";
 import Link from "next/link";
-import { CheckCircle, Search, Home, MessageCircle } from "lucide-react";
+import { CheckCircle, Search, Home, MessageCircle, Copy, Check } from "lucide-react";
+import { toast } from "sonner";
 import { formatRupiah, cn } from "@/lib/utils";
 import { buttonVariants } from "@/components/ui/button";
 
@@ -19,6 +23,8 @@ interface Step5Props {
 }
 
 export function Step5Success({ order, adminWhatsapp = "" }: Step5Props) {
+  const [copied, setCopied] = useState(false);
+
   const accountText = order.gameZoneId
     ? `${order.gameUserId || order.robloxUsername} (Zone: ${order.gameZoneId})`
     : (order.gameUserId || order.robloxUsername || "-");
@@ -28,25 +34,33 @@ export function Step5Success({ order, adminWhatsapp = "" }: Step5Props) {
 
   const normalizedWa = adminWhatsapp.replace(/[^\d]/g, "").replace(/^0/, "62");
   const waMessage = [
-    "Halo Admin My Velora, saya mau konfirmasi pembayaran pesanan saya:",
+    "Halo Admin My Velora, saya sudah bayar dan unggah bukti transfer:",
     "",
-    `• Order ID: ${order.orderId}`,
-    `• Kode Cek: ${order.code}`,
+    `• Kode Cek Status: ${order.code}`,
     `• Game: ${gameLabel}`,
     `• ID Akun: ${accountText}`,
     `• Paket: ${itemText}`,
     `• Total Bayar: ${formatRupiah(order.totalPrice)}`,
     "",
-    "Bukti transfer sudah saya unggah di website. Mohon segera diproses ya Min, terima kasih!",
+    "Mohon dicek dan kirimkan Order ID pesanan saya untuk cek status. Terima kasih!",
   ].join("\n");
 
   const waHref = normalizedWa
     ? `https://wa.me/${normalizedWa}?text=${encodeURIComponent(waMessage)}`
     : "";
 
+  const handleCopyCode = async () => {
+    try {
+      await navigator.clipboard.writeText(order.code);
+      setCopied(true);
+      toast.success("Kode Cek Status disalin!");
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      toast.error("Gagal menyalin kode.");
+    }
+  };
+
   const rows = [
-    { label: "Order ID", value: order.orderId, mono: true },
-    { label: "Kode cek status", value: order.code, mono: true, accent: true },
     { label: "Game", value: gameLabel },
     { label: "Akun / Player ID", value: accountText },
     { label: "Paket Item", value: itemText },
@@ -59,26 +73,46 @@ export function Step5Success({ order, adminWhatsapp = "" }: Step5Props) {
         <CheckCircle className="h-8 w-8" aria-hidden="true" />
       </span>
 
-      <h3 className="mt-4 text-2xl font-bold tracking-tight text-[#47023B] font-heading">Pesanan Berhasil Dibuat</h3>
-      <p className="mt-1 text-sm text-[#6E3B65]">
-        Bukti transfer telah diterima tim <span className="text-[#47023B] font-bold">My Velora</span> dan sedang diverifikasi.
+      <h3 className="mt-4 text-2xl font-bold tracking-tight text-[#47023B] font-heading">
+        Pembayaran &amp; Bukti Transfer Diterima
+      </h3>
+      <p className="mt-1.5 text-sm text-[#6E3B65] max-w-md mx-auto leading-relaxed">
+        Terima kasih sudah melakukan pembayaran! Kirimkan <strong className="text-[#47023B]">Kode Cek Status</strong> di bawah ini ke Admin WhatsApp untuk mendapatkan <strong className="text-[#47023B]">Order ID</strong> pelacakan pesanan Anda.
       </p>
 
-      <dl className="mx-auto mt-6 max-w-md divide-y divide-[#EAD6E0] rounded-xl border border-[#EAD6E0] bg-[#FBF7F4] px-4 text-left shadow-xs">
+      {/* Highlighted Kode Cek Status Box */}
+      <div className="mx-auto mt-5 max-w-md rounded-xl border-2 border-[#FA3890]/45 bg-[#FAF0F5] p-4 shadow-xs">
+        <span className="block text-[11px] font-bold uppercase tracking-wider text-[#6E3B65]">
+          Kode Cek Status Anda
+        </span>
+        <div className="mt-2 flex items-center justify-center gap-2.5">
+          <code className="rounded-lg border border-[#EAD6E0] bg-white px-4 py-2 font-mono text-xl font-extrabold tracking-widest text-[#47023B]">
+            {order.code}
+          </code>
+          <button
+            type="button"
+            onClick={handleCopyCode}
+            className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-[#EAD6E0] bg-white px-3 text-xs font-bold text-[#47023B] hover:bg-[#F5D5E3]/50 transition-colors cursor-pointer"
+          >
+            {copied ? <Check className="h-4 w-4 text-emerald-600" /> : <Copy className="h-4 w-4 text-[#FA3890]" />}
+            {copied ? "Tersalin" : "Salin"}
+          </button>
+        </div>
+      </div>
+
+      <dl className="mx-auto mt-4 max-w-md divide-y divide-[#EAD6E0] rounded-xl border border-[#EAD6E0] bg-[#FBF7F4] px-4 text-left shadow-xs">
         {rows.map((r) => (
           <div key={r.label} className="flex items-center justify-between gap-4 py-2.5 text-sm">
             <dt className="text-[#6E3B65]">{r.label}</dt>
-            <dd className={`text-right ${r.accent ? "font-mono font-bold text-[#47023B]" : "font-medium text-[#47023B]"}`}>
-              {r.value}
-            </dd>
+            <dd className="text-right font-medium text-[#47023B]">{r.value}</dd>
           </div>
         ))}
       </dl>
 
       {waHref && (
         <div className="mx-auto mt-5 max-w-md rounded-xl border border-[#EAD6E0] bg-[#FAF0F5] p-4 text-center shadow-xs">
-          <p className="text-xs sm:text-sm text-[#47023B] leading-relaxed">
-            Silakan chat admin via WhatsApp untuk konfirmasi pembayaran agar pesanan Anda segera diproses.
+          <p className="text-xs sm:text-sm text-[#47023B] leading-relaxed font-medium">
+            Klik tombol di bawah untuk mengirimkan <strong>Kode Cek Status</strong> ke Admin WhatsApp. Admin akan memberikan <strong>Order ID</strong> Anda untuk dicek di halaman Lacak Order.
           </p>
           <a
             href={waHref}
@@ -89,14 +123,14 @@ export function Step5Success({ order, adminWhatsapp = "" }: Step5Props) {
               "mt-3 w-full sm:w-auto bg-[#47023B] hover:bg-[#5E074F] text-white font-bold shadow-xs"
             )}
           >
-            <MessageCircle className="h-4 w-4" /> Chat Admin via WhatsApp
+            <MessageCircle className="h-4 w-4" /> Kirim Kode Cek ke Admin WA
           </a>
         </div>
       )}
 
       <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
         <Link
-          href={`/cek-order?code=${order.code}`}
+          href="/cek-order"
           prefetch={false}
           className={cn(
             buttonVariants({ variant: waHref ? "outline" : "default" }),
@@ -105,7 +139,7 @@ export function Step5Success({ order, adminWhatsapp = "" }: Step5Props) {
               : "bg-[#47023B] hover:bg-[#5E074F] text-white font-bold shadow-xs"
           )}
         >
-          <Search className="h-4 w-4" /> Cek status pesanan
+          <Search className="h-4 w-4" /> Sudah dapat Order ID? Cek Status
         </Link>
         <Link
           href="/"

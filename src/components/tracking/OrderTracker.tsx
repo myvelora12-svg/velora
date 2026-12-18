@@ -96,7 +96,7 @@ export function OrderTracker({
       );
       const data = await res.json();
       if (!res.ok || !data.order) {
-        setError(data.error || "Pesanan tidak ditemukan. Periksa kembali kode atau Order ID Anda.");
+        setError(data.error || "Order ID tidak ditemukan. Pastikan Anda memasukkan Order ID dari Admin WhatsApp.");
         setOrder(null);
       } else {
         setOrder(data.order);
@@ -182,8 +182,8 @@ export function OrderTracker({
       <h2 className="text-center text-2xl text-[#47023B] mv-heading-italic">Status Pesanan</h2>
       <p className="mt-1.5 text-center text-sm text-[#6E3B65]">
         {verifiedAccount
-          ? "Masukkan kode unik atau nomor Order ID pesanan Anda."
-          : "Langkah 1: Verifikasi Username Roblox Anda sebelum mengecek kode pesanan."}
+          ? "Masukkan Order ID resmi yang diberikan oleh Admin WhatsApp."
+          : "Langkah 1: Verifikasi Username Roblox Anda sebelum mengecek Order ID."}
       </p>
 
       {/* STEP 1: Verifikasi Username Roblox */}
@@ -216,7 +216,7 @@ export function OrderTracker({
           </div>
           {query && (
             <p className="text-xs text-[#6E3B65]">
-              Kode pesanan <strong className="font-mono text-[#47023B]">{query}</strong> tersimpan dan akan otomatis dicek setelah username terverifikasi.
+              Order ID <strong className="font-mono text-[#47023B]">{query}</strong> tersimpan dan akan otomatis dicek setelah username terverifikasi.
             </p>
           )}
         </form>
@@ -250,10 +250,10 @@ export function OrderTracker({
             </button>
           </div>
 
-          {/* STEP 2: Input Kode Cek / Order ID */}
+          {/* STEP 2: Input Order ID */}
           <form onSubmit={handleSearch} className="mt-4">
             <label htmlFor="order-code-input" className="block text-xs font-bold uppercase tracking-wider text-[#47023B] mb-1.5">
-              Kode Cek / Order ID <span className="text-[#FA3890]">*</span>
+              Order ID dari Admin WA <span className="text-[#FA3890]">*</span>
             </label>
             <div className="flex gap-2">
               <Input
@@ -261,8 +261,8 @@ export function OrderTracker({
                 type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value.toUpperCase())}
-                placeholder="Masukkan kode atau Order ID"
-                aria-label="Kode cek atau Order ID"
+                placeholder="Masukkan Order ID dari Admin WA"
+                aria-label="Order ID dari Admin WA"
                 className="min-w-0 uppercase bg-[#FBF7F4] border-[#EAD6E0] text-[#47023B] placeholder:text-[#6E3B65]/50 focus-visible:ring-[#47023B]"
               />
               <Button
@@ -344,8 +344,8 @@ export function OrderTracker({
       ) : (
         <p className="mt-5 rounded-xl bg-[#FAF0F5] border border-[#EAD6E0] p-3 text-sm text-[#6E3B65]">
           {verifiedAccount
-            ? "Akun Roblox berhasil diverifikasi. Silakan masukkan kode cek atau Order ID pesanan Anda di atas."
-            : "Masukkan Username Roblox yang Anda gunakan saat memesan untuk membuka pengecekan kode pesanan."}
+            ? "Akun Roblox berhasil diverifikasi. Masukkan Order ID yang Anda terima dari Admin WhatsApp di atas."
+            : "Masukkan Username Roblox Anda terlebih dahulu. Setelah pembayaran, kirimkan Kode Cek ke Admin WhatsApp untuk mendapatkan Order ID."}
         </p>
       )}
     </Card>
