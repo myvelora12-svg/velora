@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Search, Loader2 } from "lucide-react";
+import { Search, Loader2, UserCheck, CheckCircle2, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
@@ -13,6 +13,12 @@ interface OrderTrackerProps {
   initialOrder?: any;
   adminWhatsapp?: string;
   qrImageUrl?: string;
+}
+
+interface VerifiedRobloxAccount {
+  username: string;
+  nickname: string;
+  avatarUrl?: string;
 }
 
 const statusMap: Record<string, { label: string; className: string; desc: string }> = {
@@ -64,53 +70,30 @@ export function OrderTracker({
   adminWhatsapp = "",
   qrImageUrl = "",
 }: OrderTrackerProps) {
+  const [robloxUsername, setRobloxUsername] = useState("");
+  const [verifiedAccount, setVerifiedAccount] = useState<VerifiedRobloxAccount | null>(null);
+  const [verifyingUser, setVerifyingUser] = useState(false);
+
   const [query, setQuery] = useState(initialCode || "");
   const [order, setOrder] = useState<any>(initialOrder || null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
   useEffect(() => {
-    if (initialCode || initialOrder) return;
+    if (initialCode) return;
     const codeFromUrl = new URLSearchParams(window.location.search).get("code")?.trim();
-    if (!codeFromUrl) return;
+    if (codeFromUrl) {
+      setQuery(codeFromUrl.toUpperCase());
+    }
+  }, [initialCode]);
 
-    const controller = new AbortController();
-    setQuery(codeFromUrl.toUpperCase());
-    setLoading(true);
-    setError("");
-
-    fetch(`/api/order/check?q=${encodeURIComponent(codeFromUrl)}`, { signal: controller.signal })
-      .then(async (res) => {
-        const data = await res.json();
-        if (controller.signal.aborted) return;
-        if (!res.ok || !data.order) {
-          setError(data.error || "Pesanan tidak ditemukan. Periksa kembali kode atau Order ID Anda.");
-          setOrder(null);
-        } else {
-          setOrder(data.order);
-        }
-      })
-      .catch((err) => {
-        if (err?.name === "AbortError") return;
-        setError("Gagal menghubungkan ke server.");
-      })
-      .finally(() => {
-        if (!controller.signal.aborted) {
-          setLoading(false);
-        }
-      });
-
-    return () => controller.abort();
-  }, [initialCode, initialOrder]);
-
-  const handleSearch = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!query.trim()) return;
-
+  const fetchOrderStatus = async (codeToCheck: string, validUsername: string) => {
     setLoading(true);
     setError("");
     try {
-      const res = await fetch(`/api/order/check?q=${encodeURIComponent(query.trim())}`);
+      const res = await fetch(
+        `/api/order/check?q=${encodeURIComponent(codeToCheck)}&username=${encodeURIComponent(validUsername)}`
+      );
       const data = await res.json();
       if (!res.ok || !data.order) {
         setError(data.error || "Pesanan tidak ditemukan. Periksa kembali kode atau Order ID Anda.");
@@ -125,6 +108,70 @@ export function OrderTracker({
     }
   };
 
+  const handleVerifyUsername = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmed = robloxUsername.trim();
+    if (!trimmed) {
+      setError("Masukkan Username Roblox Anda terlebih dahulu.");
+      return;
+    }
+
+    setVerifyingUser(true);
+    setError("");
+    try {
+      const res = await fetch("/api/game/validate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ game: "roblox", userId: trimmed }),
+      });
+      const data = await res.json();
+
+      if (!res.ok) {
+        setError(data?.error || "Gagal memverifikasi Username Roblox. Coba lagi sebentar.");
+        return;
+      }
+
+      if (data.status === "not_found") {
+        setError(data.message || "Username Roblox tidak ditemukan. Periksa kembali ejaan Anda.");
+        setVerifiedAccount(null);
+        return;
+      }
+
+      const canonical = data.username || trimmed;
+      const account: VerifiedRobloxAccount = {
+        username: canonical,
+        nickname: data.nickname || canonical,
+        avatarUrl: data.avatarUrl,
+      };
+      setVerifiedAccount(account);
+      setRobloxUsername(canonical);
+
+      if (query.trim()) {
+        await fetchOrderStatus(query.trim(), canonical);
+      }
+    } catch {
+      setError("Gagal menghubungkan ke server verifikasi Roblox.");
+    } finally {
+      setVerifyingUser(false);
+    }
+  };
+
+  const handleResetUsername = () => {
+    setVerifiedAccount(null);
+    setOrder(null);
+    setError("");
+  };
+
+  const handleSearch = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!verifiedAccount) {
+      setError("Verifikasi Username Roblox Anda terlebih dahulu.");
+      return;
+    }
+    if (!query.trim()) return;
+    await fetchOrderStatus(query.trim(), verifiedAccount.username);
+  };
+
   const currentStatus = order ? statusMap[order.status] || statusMap.pending_payment : null;
 
   return (
@@ -134,27 +181,102 @@ export function OrderTracker({
       </div>
       <h2 className="text-center text-2xl text-[#47023B] mv-heading-italic">Status Pesanan</h2>
       <p className="mt-1.5 text-center text-sm text-[#6E3B65]">
-        Masukkan kode unik 8 karakter atau nomor Order ID Anda.
+        {verifiedAccount
+          ? "Masukkan kode unik atau nomor Order ID pesanan Anda."
+          : "Langkah 1: Verifikasi Username Roblox Anda sebelum mengecek kode pesanan."}
       </p>
 
-      <form onSubmit={handleSearch} className="mt-6 flex gap-2">
-        <Input
-          type="text"
-          value={query}
-          onChange={(e) => setQuery(e.target.value.toUpperCase())}
-          placeholder="Masukkan kode atau Order ID"
-          aria-label="Kode cek atau Order ID"
-          className="min-w-0 uppercase bg-[#FBF7F4] border-[#EAD6E0] text-[#47023B] placeholder:text-[#6E3B65]/50 focus-visible:ring-[#47023B]"
-        />
-        <Button
-          type="submit"
-          disabled={loading}
-          className="bg-[#47023B] hover:bg-[#5E074F] text-white font-bold shadow-xs"
-        >
-          {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Search className="h-4 w-4" />}
-          Cari
-        </Button>
-      </form>
+      {/* STEP 1: Verifikasi Username Roblox */}
+      {!verifiedAccount ? (
+        <form onSubmit={handleVerifyUsername} className="mt-6 space-y-3">
+          <div>
+            <label htmlFor="roblox-track-username" className="block text-xs font-bold uppercase tracking-wider text-[#47023B] mb-1.5">
+              Username Roblox <span className="text-[#FA3890]">*</span>
+            </label>
+            <div className="flex gap-2">
+              <Input
+                id="roblox-track-username"
+                type="text"
+                value={robloxUsername}
+                onChange={(e) => setRobloxUsername(e.target.value)}
+                placeholder="Contoh: GamerSejati123"
+                aria-label="Username Roblox"
+                autoComplete="off"
+                className="min-w-0 bg-[#FBF7F4] border-[#EAD6E0] text-[#47023B] placeholder:text-[#6E3B65]/50 focus-visible:ring-[#47023B]"
+              />
+              <Button
+                type="submit"
+                disabled={verifyingUser || !robloxUsername.trim()}
+                className="bg-[#47023B] hover:bg-[#5E074F] text-white font-bold shadow-xs shrink-0"
+              >
+                {verifyingUser ? <Loader2 className="h-4 w-4 animate-spin" /> : <UserCheck className="h-4 w-4" />}
+                Verifikasi
+              </Button>
+            </div>
+          </div>
+          {query && (
+            <p className="text-xs text-[#6E3B65]">
+              Kode pesanan <strong className="font-mono text-[#47023B]">{query}</strong> tersimpan dan akan otomatis dicek setelah username terverifikasi.
+            </p>
+          )}
+        </form>
+      ) : (
+        <>
+          {/* Verified Account Badge */}
+          <div className="mt-5 flex items-center justify-between gap-3 rounded-xl border border-emerald-500/40 bg-emerald-50 px-3.5 py-2.5 text-xs sm:text-sm text-emerald-900">
+            <div className="flex items-center gap-2.5 min-w-0">
+              {verifiedAccount.avatarUrl && (
+                <img
+                  src={verifiedAccount.avatarUrl}
+                  alt={`Avatar ${verifiedAccount.nickname}`}
+                  className="h-9 w-9 rounded-full border border-emerald-300 bg-white object-cover shrink-0"
+                />
+              )}
+              <div className="min-w-0">
+                <div className="flex items-center gap-1.5 font-bold text-emerald-800 truncate">
+                  <span className="truncate">{verifiedAccount.nickname}</span>
+                  <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" aria-hidden="true" />
+                </div>
+                <span className="block text-xs text-emerald-700/85 truncate">@{verifiedAccount.username}</span>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={handleResetUsername}
+              className="inline-flex items-center gap-1 rounded-lg border border-emerald-600/30 bg-white px-2.5 py-1.5 text-xs font-semibold text-emerald-800 hover:bg-emerald-100 transition-colors shrink-0 cursor-pointer"
+            >
+              <RefreshCw className="h-3 w-3" />
+              Ganti
+            </button>
+          </div>
+
+          {/* STEP 2: Input Kode Cek / Order ID */}
+          <form onSubmit={handleSearch} className="mt-4">
+            <label htmlFor="order-code-input" className="block text-xs font-bold uppercase tracking-wider text-[#47023B] mb-1.5">
+              Kode Cek / Order ID <span className="text-[#FA3890]">*</span>
+            </label>
+            <div className="flex gap-2">
+              <Input
+                id="order-code-input"
+                type="text"
+                value={query}
+                onChange={(e) => setQuery(e.target.value.toUpperCase())}
+                placeholder="Masukkan kode atau Order ID"
+                aria-label="Kode cek atau Order ID"
+                className="min-w-0 uppercase bg-[#FBF7F4] border-[#EAD6E0] text-[#47023B] placeholder:text-[#6E3B65]/50 focus-visible:ring-[#47023B]"
+              />
+              <Button
+                type="submit"
+                disabled={loading || !query.trim()}
+                className="bg-[#47023B] hover:bg-[#5E074F] text-white font-bold shadow-xs shrink-0"
+              >
+                {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Search className="h-4 w-4" />}
+                Cari
+              </Button>
+            </div>
+          </form>
+        </>
+      )}
 
       {error && (
         <p className="mt-4 rounded-lg border border-[#C81E4A]/30 bg-[#C81E4A]/10 p-3 text-sm text-[#C81E4A]" role="alert">
@@ -162,7 +284,7 @@ export function OrderTracker({
         </p>
       )}
 
-      {order && currentStatus ? (
+      {verifiedAccount && order && currentStatus ? (
         <div className="mt-6 border-t border-[#EAD6E0] pt-5">
           <div className="flex items-center justify-between gap-3">
             <span className="text-sm text-[#6E3B65]">Status pesanan</span>
@@ -197,7 +319,7 @@ export function OrderTracker({
             {[
               ["Order ID", order.orderId],
               ["Game", (order.game ? order.game.toUpperCase() : "ROBLOX")],
-              ...(order.gameUserId ? [["ID Akun", order.gameZoneId ? `${order.gameUserId} (Zone: ${order.gameZoneId})` : order.gameUserId]] : []),
+              ["Username Roblox", `@${verifiedAccount.username}`],
             ].map(([label, value]) => (
               <div key={label as string} className="flex justify-between gap-4 py-2.5">
                 <dt className="text-[#6E3B65]">{label}</dt>
@@ -209,7 +331,7 @@ export function OrderTracker({
           <div className="mt-5 text-center">
             {adminWhatsapp && (
               <a
-                href={`https://wa.me/${adminWhatsapp}?text=${encodeURIComponent(`Halo Admin My Velora, saya ingin menanyakan status pesanan saya dengan Order ID: ${order.orderId} (Kode: ${order.code})`)}`}
+                href={`https://wa.me/${adminWhatsapp}?text=${encodeURIComponent(`Halo Admin My Velora, saya (@${verifiedAccount.username}) ingin menanyakan status pesanan saya dengan Order ID: ${order.orderId} (Kode: ${order.code})`)}`}
                 target="_blank"
                 rel="noreferrer"
                 className="inline-flex min-h-11 items-center text-sm font-semibold text-[#47023B] underline underline-offset-4 transition-colors duration-150 hover:text-[#5E074F]"
@@ -221,7 +343,9 @@ export function OrderTracker({
         </div>
       ) : (
         <p className="mt-5 rounded-xl bg-[#FAF0F5] border border-[#EAD6E0] p-3 text-sm text-[#6E3B65]">
-          Setelah membuat pesanan, masukkan kode cek atau Order ID di atas untuk melihat status pembayaran dan pengiriman secara real-time.
+          {verifiedAccount
+            ? "Akun Roblox berhasil diverifikasi. Silakan masukkan kode cek atau Order ID pesanan Anda di atas."
+            : "Masukkan Username Roblox yang Anda gunakan saat memesan untuk membuka pengecekan kode pesanan."}
         </p>
       )}
     </Card>
